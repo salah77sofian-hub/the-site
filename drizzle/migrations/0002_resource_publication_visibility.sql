@@ -1,0 +1,7 @@
+ALTER TABLE public.resources ADD COLUMN moderation_status text NOT NULL DEFAULT 'pending' CHECK (moderation_status IN ('pending','approved','rejected','correction_requested','hidden','removed'));
+UPDATE public.resources SET moderation_status='approved' WHERE verification_status='published';
+ALTER POLICY "approved read published resources" ON public.resources USING ((public.is_approved(auth.uid()) AND verification_status='published' AND moderation_status='approved') OR (public.is_approved(auth.uid()) AND public.has_role(auth.uid(),'admin')));
+CREATE OR REPLACE FUNCTION public.review_resource_publication() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF NEW.verification_status='published' AND OLD.verification_status IS DISTINCT FROM NEW.verification_status THEN PERFORM public.require_admin(); IF NEW.source_url IS NULL OR NEW.license_status='unknown' THEN RAISE EXCEPTION 'source and license required'; END IF; NEW.moderation_status:='approved'; ELSIF NEW.verification_status IS DISTINCT FROM OLD.verification_status THEN NEW.moderation_status:='pending'; END IF; RETURN NEW; END $$;
+CREATE TRIGGER resource_publication_review BEFORE UPDATE ON public.resources FOR EACH ROW EXECUTE FUNCTION public.review_resource_publication();
+REVOKE ALL ON FUNCTION public.is_group_member(uuid) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.is_group_member(uuid) TO authenticated;

@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1791756654068,
+      "tag": "0000_stage1_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794848003988,
+      "tag": "0001_study_groups_and_assistant",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795293531671,
+      "tag": "0002_resource_publication_visibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795348616242,
+      "tag": "0003_approved_admin_and_server_chat_history",
+      "breakpoints": true
+    }
+  ]
+}

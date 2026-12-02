@@ -1,0 +1,3 @@
+import {describe,it,expect} from 'vitest';
+import {validAttachment,MAX_ATTACHMENT_BYTES} from '@/lib/upload-policy';
+describe('study attachments',()=>{it('allows PNG images',()=>expect(validAttachment('image/png',100)).toBe(true));it('limits each attachment to 10 MB',()=>{expect(validAttachment('text/plain',MAX_ATTACHMENT_BYTES)).toBe(true);expect(validAttachment('text/plain',MAX_ATTACHMENT_BYTES+1)).toBe(false);});it('rejects executable files',()=>expect(validAttachment('application/x-msdownload',100)).toBe(false));it('honors smaller admin limits',()=>expect(validAttachment('image/png',2*1024*1024,1)).toBe(false));});
