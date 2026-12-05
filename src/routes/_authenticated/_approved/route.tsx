@@ -5,6 +5,7 @@ import {
   Users,
   BookOpen,
   MessageCircle,
+  MessagesSquare,
   ShieldCheck,
   User,
   ClipboardList,
@@ -39,6 +40,7 @@ function AppShell() {
     { to: "/library" as const, label: x.library, icon: BookOpen },
     { to: "/homework" as const, label: x.homework, icon: ClipboardList },
     { to: "/groups" as const, label: x.groups, icon: Users },
+    { to: "/chat" as const, label: "الدردشة", icon: MessagesSquare },
     { to: "/assistant" as const, label: x.ai, icon: MessageCircle },
     { to: "/account" as const, label: x.account, icon: User },
     ...(APP_MODE === "admin" && canManageSite(session.profile?.status, session.roles)
@@ -97,7 +99,7 @@ function AppShell() {
         <Outlet />
       </main>
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t bg-sidebar py-3 md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t bg-sidebar py-3 md:hidden"
         aria-label={t("nav.home")}
       >
         {visibleLinks.map((link) => (

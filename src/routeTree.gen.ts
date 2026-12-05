@@ -24,6 +24,7 @@ import { Route as AuthenticatedApprovedGroupsRouteImport } from './routes/_authe
 import { Route as AuthenticatedApprovedHomeRouteImport } from './routes/_authenticated/_approved/home'
 import { Route as AuthenticatedApprovedHomeworkRouteImport } from './routes/_authenticated/_approved/homework'
 import { Route as AuthenticatedApprovedLibraryRouteImport } from './routes/_authenticated/_approved/library'
+import { Route as AuthenticatedApprovedChatRouteImport } from './routes/_authenticated/_approved/chat'
 import { Route as ApiPublicChatRouteImport } from './routes/api/public/chat'
 
 const IndexRoute = IndexRouteImport.update({
@@ -107,6 +108,12 @@ const AuthenticatedApprovedLibraryRoute =
     path: '/library',
     getParentRoute: () => AuthenticatedApprovedRouteRoute,
   } as any)
+const AuthenticatedApprovedChatRoute =
+  AuthenticatedApprovedChatRouteImport.update({
+    id: '/chat',
+    path: '/chat',
+    getParentRoute: () => AuthenticatedApprovedRouteRoute,
+  } as any)
 const ApiPublicChatRoute = ApiPublicChatRouteImport.update({
   id: '/api/public/chat',
   path: '/api/public/chat',
@@ -127,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/home': typeof AuthenticatedApprovedHomeRoute
   '/homework': typeof AuthenticatedApprovedHomeworkRoute
   '/library': typeof AuthenticatedApprovedLibraryRoute
+  '/chat': typeof AuthenticatedApprovedChatRoute
   '/api/public/chat': typeof ApiPublicChatRoute
 }
 export interface FileRoutesByTo {
@@ -143,6 +151,7 @@ export interface FileRoutesByTo {
   '/home': typeof AuthenticatedApprovedHomeRoute
   '/homework': typeof AuthenticatedApprovedHomeworkRoute
   '/library': typeof AuthenticatedApprovedLibraryRoute
+  '/chat': typeof AuthenticatedApprovedChatRoute
   '/api/public/chat': typeof ApiPublicChatRoute
 }
 export interface FileRoutesById {
@@ -162,6 +171,7 @@ export interface FileRoutesById {
   '/_authenticated/_approved/home': typeof AuthenticatedApprovedHomeRoute
   '/_authenticated/_approved/homework': typeof AuthenticatedApprovedHomeworkRoute
   '/_authenticated/_approved/library': typeof AuthenticatedApprovedLibraryRoute
+  '/_authenticated/_approved/chat': typeof AuthenticatedApprovedChatRoute
   '/api/public/chat': typeof ApiPublicChatRoute
 }
 export interface FileRouteTypes {
@@ -180,6 +190,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/homework'
     | '/library'
+    | '/chat'
     | '/api/public/chat'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/homework'
     | '/library'
+    | '/chat'
     | '/api/public/chat'
   id:
     | '__root__'
@@ -214,6 +226,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_approved/home'
     | '/_authenticated/_approved/homework'
     | '/_authenticated/_approved/library'
+    | '/_authenticated/_approved/chat'
     | '/api/public/chat'
   fileRoutesById: FileRoutesById
 }
@@ -334,6 +347,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedApprovedLibraryRouteImport
       parentRoute: typeof AuthenticatedApprovedRouteRoute
     }
+    '/_authenticated/_approved/chat': {
+      id: '/_authenticated/_approved/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof AuthenticatedApprovedChatRouteImport
+      parentRoute: typeof AuthenticatedApprovedRouteRoute
+    }
     '/api/public/chat': {
       id: '/api/public/chat'
       path: '/api/public/chat'
@@ -352,6 +372,7 @@ interface AuthenticatedApprovedRouteRouteChildren {
   AuthenticatedApprovedHomeRoute: typeof AuthenticatedApprovedHomeRoute
   AuthenticatedApprovedHomeworkRoute: typeof AuthenticatedApprovedHomeworkRoute
   AuthenticatedApprovedLibraryRoute: typeof AuthenticatedApprovedLibraryRoute
+  AuthenticatedApprovedChatRoute: typeof AuthenticatedApprovedChatRoute
 }
 
 const AuthenticatedApprovedRouteRouteChildren: AuthenticatedApprovedRouteRouteChildren =
@@ -363,6 +384,7 @@ const AuthenticatedApprovedRouteRouteChildren: AuthenticatedApprovedRouteRouteCh
     AuthenticatedApprovedHomeRoute: AuthenticatedApprovedHomeRoute,
     AuthenticatedApprovedHomeworkRoute: AuthenticatedApprovedHomeworkRoute,
     AuthenticatedApprovedLibraryRoute: AuthenticatedApprovedLibraryRoute,
+    AuthenticatedApprovedChatRoute: AuthenticatedApprovedChatRoute,
   }
 
 const AuthenticatedApprovedRouteRouteWithChildren =
