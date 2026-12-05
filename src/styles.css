@@ -161,3 +161,6 @@
 @keyframes band-flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 @keyframes reveal{to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.hero-glow,.hero-band{animation:none}.reveal{animation:none;opacity:1;transform:none}}
+.band-marquee{animation:band-marquee 38s linear infinite}
+@keyframes band-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.band-marquee{animation:none}}

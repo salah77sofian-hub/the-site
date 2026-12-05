@@ -3,6 +3,7 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { ShieldCheck, Languages, BookCheck } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { useI18n } from "@/lib/i18n";
+import { HeroBand } from "@/components/layout/HeroBand";
 
 export const Route = createFileRoute("/")({
   beforeLoad: () => {
@@ -41,7 +42,7 @@ function Index() {
           <Link to="/register" className="pill-cta">{t("landing.ctaStudent")} <span aria-hidden className="rtl:-scale-x-100">→</span></Link>
           <Link to="/teacher-access" className="pill-cta opacity-80">{t("landing.ctaTeacher")} <span aria-hidden className="rtl:-scale-x-100">→</span></Link>
         </div>
-        <div className="hero-band" aria-hidden />
+        <HeroBand />
         <ul className="relative mt-16 grid gap-8 md:grid-cols-3">
           {features.map((f) => (
             <li key={f.title} className="border-t pt-6">
