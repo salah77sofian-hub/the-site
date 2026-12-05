@@ -17,7 +17,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
-function NotFoundComponent() {
+function NotFoundInner() {
   const { t } = useI18n();
   return (
     <main className="flex min-h-screen items-center justify-center px-4">
@@ -32,7 +32,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: ErrorComponentProps) {
+function ErrorInner({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   const { t } = useI18n();
   useEffect(() => {
@@ -43,6 +43,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     <main className="flex min-h-screen items-center justify-center px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold">{t("common.error")}</h1>
+        <p className="mt-3 break-words text-xs text-muted-foreground" dir="ltr">{String((error as Error)?.message ?? error).slice(0, 300)}</p>
         <div className="mt-6 flex justify-center gap-2">
           <Button
             onClick={() => {
@@ -58,6 +59,22 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         </div>
       </div>
     </main>
+  );
+}
+
+function NotFoundComponent() {
+  return (
+    <I18nProvider>
+      <NotFoundInner />
+    </I18nProvider>
+  );
+}
+
+function ErrorComponent(props: ErrorComponentProps) {
+  return (
+    <I18nProvider>
+      <ErrorInner {...props} />
+    </I18nProvider>
   );
 }
 
