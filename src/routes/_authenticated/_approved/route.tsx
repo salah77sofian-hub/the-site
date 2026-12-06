@@ -9,10 +9,11 @@ import {
   ShieldCheck,
   User,
   ClipboardList,
+  UserPlus,
 } from "lucide-react";
 import { useStudyCopy } from "@/lib/study-copy";
 import { canManageSite } from "@/lib/admin-policy";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
@@ -20,6 +21,8 @@ import { Button } from "@/components/ui/button";
 import { APP_MODE } from "@/lib/app-mode";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
+import { NotificationBell } from "@/components/social/NotificationBell";
+import { startPresence, stopPresence } from "@/lib/presence";
 
 export const Route = createFileRoute("/_authenticated/_approved")({
   beforeLoad: ({ context, location }) => {
@@ -41,6 +44,7 @@ function AppShell() {
     { to: "/homework" as const, label: x.homework, icon: ClipboardList },
     { to: "/groups" as const, label: x.groups, icon: Users },
     { to: "/chat" as const, label: "الدردشة", icon: MessagesSquare },
+    { to: "/people" as const, label: "الأصدقاء", icon: UserPlus },
     { to: "/assistant" as const, label: x.ai, icon: MessageCircle },
     { to: "/account" as const, label: x.account, icon: User },
     ...(APP_MODE === "admin" && canManageSite(session.profile?.status, session.roles)
@@ -49,6 +53,15 @@ function AppShell() {
   ];
   const visibleLinks = APP_MODE === "admin" ? links.filter((l) => l.to === "/admin") : links;
   const navigate = useNavigate();
+  useEffect(() => {
+    if (APP_MODE === "admin") return;
+    let live = true;
+    void (async () => {
+      const r = await (supabase as any).from("user_prefs").select("show_online").eq("user_id", session.userId).maybeSingle();
+      if (live) startPresence(session.userId, r.data?.show_online ?? true);
+    })();
+    return () => { live = false; stopPresence(); };
+  }, [session.userId]);
   const signOut = async () => {
     setBusy(true);
     try {
@@ -69,6 +82,7 @@ function AppShell() {
             <Logo />
           </Link>
           <div className="flex items-center gap-1">
+            {APP_MODE !== "admin" && <NotificationBell uid={session.userId} />}
             <LanguageSwitcher persist />
             <Button
               variant="ghost"
@@ -99,7 +113,7 @@ function AppShell() {
         <Outlet />
       </main>
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t bg-sidebar py-3 md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-8 border-t bg-sidebar py-3 md:hidden"
         aria-label={t("nav.home")}
       >
         {visibleLinks.map((link) => (

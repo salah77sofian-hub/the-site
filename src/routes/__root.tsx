@@ -16,6 +16,7 @@ import { I18nProvider, useI18n } from "@/lib/i18n";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { applyTheme, getStoredTheme } from "@/lib/themes";
 
 function NotFoundInner() {
   const { t } = useI18n();
@@ -121,6 +122,11 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+
+  useEffect(() => {
+    const t = getStoredTheme();
+    if (t !== "midnight") applyTheme(t, false);
+  }, []);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {

@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { supabase } from "@/integrations/supabase/client";
 import { AvatarUploader } from "@/components/study/UserAvatar";
+import { SocialSettings } from "@/components/social/SocialSettings";
 import { useI18n } from "@/lib/i18n";
 import { pageHead } from "@/lib/page-head";
 import { toast } from "sonner";
@@ -47,6 +48,7 @@ function Account() {
           {session.profile?.level} · {session.profile?.class_name}
         </p>
       </section>
+      <SocialSettings uid={session.userId} />
       <section>
         <h2 className="mb-3 text-lg font-semibold">{t("account.languagePref")}</h2>
         <LanguageSwitcher persist />
