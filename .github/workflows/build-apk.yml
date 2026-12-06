@@ -19,15 +19,20 @@ jobs:
       - run: npx capacitor-assets generate --android
       - run: npx cap sync android
       - name: Build APK
-        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+        run: cd android && chmod +x gradlew && ./gradlew assembleRelease
+      - name: Sign APK
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/zipalign -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          $BT/apksigner sign --ks release.keystore --ks-key-alias hub1s5 --ks-pass pass:hub1s5-apk --key-pass pass:hub1s5-apk --out 1S5-HUB.apk aligned.apk
+          $BT/apksigner verify 1S5-HUB.apk
       - uses: actions/upload-artifact@v4
         with:
           name: 1S5-HUB-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: 1S5-HUB.apk
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk 1S5-HUB.apk
           gh release delete apk-latest --yes --cleanup-tag || true
           gh release create apk-latest 1S5-HUB.apk --target apk --title "1S5 HUB APK" --notes "Latest Android build"
