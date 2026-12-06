@@ -1,0 +1,11 @@
+{
+  "appId": "com.hub1s5.app",
+  "appName": "1S5 HUB",
+  "webDir": "www",
+  "server": {
+    "url": "https://1s5-hub.vercel.app",
+    "cleartext": false,
+    "allowNavigation": ["1s5-hub.vercel.app", "*.supabase.co"]
+  },
+  "android": { "allowMixedContent": false }
+}
