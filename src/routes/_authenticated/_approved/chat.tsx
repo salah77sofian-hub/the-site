@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { UserAvatar } from "@/components/study/UserAvatar";
 import { pageHead } from "@/lib/page-head";
 
 type RoomKey = "students" | "teachers" | "mixed";
@@ -51,9 +52,9 @@ function Chat() {
   return (
     <div className="space-y-4">
       <h1 className="flex items-center gap-3 text-3xl font-bold"><MessagesSquare />الدردشة</h1>
-      <div className="grid gap-3 md:grid-cols-3">
-        {ROOMS.map((r) => {
-          const ok = allowed.some((a) => a.key === r.key);
+      <div className={`grid gap-3 ${allowed.length > 2 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+        {allowed.map((r) => {
+          const ok = true;
           const RI = r.icon;
           return (
             <button key={r.key} type="button" disabled={!ok} onClick={() => setRoom(r.key)} aria-pressed={room === r.key}
@@ -176,7 +177,8 @@ function Room({ room, userId, isAdmin, name, title, desc, accent, Icon }: { room
           return (
             <div key={m.id}>
               {sep && <p className="my-3 text-center text-xs text-muted-foreground"><span className="rounded-full bg-muted px-3 py-1">{sep}</span></p>}
-              <div className={`group flex ${mine ? "justify-start" : "justify-end"}`}>
+              <div className={`group flex items-end gap-2 ${mine ? "justify-start" : "justify-end"}`}>
+                {mine && <UserAvatar uid={m.user_id} name={m.author_name} size={32} />}
                 <div className={`max-w-[85%] rounded-2xl px-3 py-2 md:max-w-[70%] ${mine ? "bg-primary/20" : "bg-card border"}`}>
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     <span className={`font-bold ${colorFor(m.user_id)}`}>{m.author_name}</span>
@@ -198,6 +200,7 @@ function Room({ room, userId, isAdmin, name, title, desc, accent, Icon }: { room
                   </div>
                   {picker === m.id && <div className="mt-1 flex gap-1 rounded-full border bg-background p-1">{EMOJIS.map((e) => <button key={e} type="button" className="rounded-full p-1 text-lg hover:bg-muted" onClick={() => react(m.id, e)}>{e}</button>)}</div>}
                 </div>
+                {!mine && <UserAvatar uid={m.user_id} name={m.author_name} size={32} />}
               </div>
             </div>
           );

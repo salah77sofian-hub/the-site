@@ -938,3 +938,15 @@ do $$ begin
   alter publication supabase_realtime add table public.chat_messages;
   alter publication supabase_realtime add table public.chat_reactions;
 exception when others then null; end $$;
+
+-- 0008 avatars bucket
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatars', 'avatars', true, 2097152, array['image/png','image/jpeg','image/webp'])
+on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+create policy avatars_read on storage.objects for select to authenticated using (bucket_id = 'avatars');
+create policy avatars_insert on storage.objects for insert to authenticated
+  with check (bucket_id = 'avatars' and public.is_approved(auth.uid()) and name like auth.uid()::text || '/%');
+create policy avatars_update on storage.objects for update to authenticated
+  using (bucket_id = 'avatars' and name like auth.uid()::text || '/%');
+create policy avatars_delete on storage.objects for delete to authenticated
+  using (bucket_id = 'avatars' and name like auth.uid()::text || '/%');

@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { supabase } from "@/integrations/supabase/client";
+import { AvatarUploader } from "@/components/study/UserAvatar";
 import { useI18n } from "@/lib/i18n";
 import { pageHead } from "@/lib/page-head";
 import { toast } from "sonner";
@@ -35,6 +36,7 @@ function Account() {
       <h1 className="text-3xl font-bold">{t("account.title")}</h1>
       <section className="space-y-3 border-b pb-6">
         <h2 className="text-xl font-semibold">{t("account.profile")}</h2>
+        <AvatarUploader uid={session.userId} name={session.profile?.first_name ?? "?"} />
         <p>
           {session.profile?.first_name} {session.profile?.last_name}
         </p>
