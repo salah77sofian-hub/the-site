@@ -14,11 +14,15 @@ import { CATEGORIES, ACCEPT, okFile, safeName, styleFor, type Note, type Subject
 import { Md } from "@/components/study/Md";
 import { NoteMap } from "@/components/study/NoteMap";
 import { FileRow, FileButtons } from "@/components/study/FileRow";
+import { FileViewer } from "@/components/study/FileViewer";
 
 const options = queryOptions({ queryKey: ["study-data"], queryFn: () => getStudyData() });
 
 export const Route = createFileRoute("/_authenticated/_approved/library")({
-  validateSearch: (s: Record<string, unknown>): { s?: string } => ({ s: typeof s.s === "string" && s.s.length <= 30 ? s.s : undefined }),
+  validateSearch: (s: Record<string, unknown>): { s?: string; f?: string } => ({
+    s: typeof s.s === "string" && s.s.length <= 30 ? s.s : undefined,
+    f: typeof s.f === "string" && /^[0-9a-f-]{36}$/i.test(s.f) ? s.f : undefined,
+  }),
   head: () => pageHead("Lesson library", "Subjects, lessons, summaries, assignments and exams for class 1S5."),
   loader: ({ context }) => context.queryClient.ensureQueryData(options),
   component: Library,
@@ -34,7 +38,10 @@ type Loose = {
 const db = supabase as unknown as Loose;
 
 function Library() {
-  const { s } = Route.useSearch();
+  const { s, f } = Route.useSearch();
+  const { session } = Route.useRouteContext();
+  const { data } = useSuspenseQuery(options);
+  if (f) return <FileViewer id={f} roles={session.roles} groups={data.groups.map((g) => ({ id: g.id, name: g.name }))} />;
   return s ? <SubjectPage code={s.toUpperCase()} /> : <SubjectGrid />;
 }
 
@@ -162,7 +169,7 @@ function SubjectPage({ code }: { code: string }) {
                   {list.length > 0 && (
                     <ul className="space-y-2">
                       {list.map((f) => (
-                        <FileRow key={f.id} title={f.title} description={f.description} path={f.file_path} name={f.file_name} type={f.file_type} size={f.file_size}
+                        <FileRow key={f.id} viewId={f.status === "published" ? f.id : undefined} title={f.title} description={f.description} path={f.file_path} name={f.file_name} type={f.file_type} size={f.file_size}
                           badge={f.status === "pending" ? "بانتظار موافقة الأدمين" : f.status === "rejected" ? "مرفوض" : undefined} />
                       ))}
                     </ul>

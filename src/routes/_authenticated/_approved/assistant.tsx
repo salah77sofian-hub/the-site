@@ -3,7 +3,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Paperclip, X } from "lucide-react";
+import { Paperclip, X, MessageSquarePlus } from "lucide-react";
 import { unzipSync, strFromU8 } from "fflate";
 import {
   Conversation,
@@ -32,23 +32,26 @@ export const Route = createFileRoute("/_authenticated/_approved/assistant")({
   head: () =>
     pageHead("Study assistant", "Private ongoing AI study help with images and documents."),
   loader: ({ context }) => context.queryClient.ensureQueryData(options),
+  validateSearch: (s: Record<string, unknown>): { q?: string } => ({
+    q: typeof s.q === "string" && s.q.length > 0 && s.q.length <= 600 ? s.q : undefined,
+  }),
   component: Assistant,
 });
 function Assistant() {
   const { data } = useSuspenseQuery(options);
   const { session } = Route.useRouteContext();
+  const { q } = Route.useSearch();
   return (
     <Chat
       key={session.userId}
-      initial={
-        Array.isArray(data.conversation) ? (data.conversation as unknown as UIMessage[]) : []
-      }
+      initial={[]}
+      prefill={q}
       enabled={Boolean(data.settings?.ai_enabled) && !data.settings?.ai_pause_reason}
       max={data.settings?.upload_max_mb ?? 10}
     />
   );
 }
-function Chat({ initial, enabled, max }: { initial: UIMessage[]; enabled: boolean; max: number }) {
+function Chat({ initial, enabled, max, prefill }: { initial: UIMessage[]; enabled: boolean; max: number; prefill?: string }) {
   const x = useStudyCopy();
   const { locale } = useI18n();
   const textarea = useRef<HTMLTextAreaElement>(null);
@@ -83,7 +86,7 @@ function Chat({ initial, enabled, max }: { initial: UIMessage[]; enabled: boolea
       }),
     [x.disabled],
   );
-  const { messages, sendMessage, status, stop, error } = useChat({
+  const { messages, sendMessage, status, stop, error, setMessages } = useChat({
     id: "study",
     messages: initial,
     transport,
@@ -91,6 +94,25 @@ function Chat({ initial, enabled, max }: { initial: UIMessage[]; enabled: boolea
     onError: (e) => toast.error(e.message),
   });
   const busy = status === "submitted" || status === "streaming";
+  const resetServer = () =>
+    (supabase as unknown as { rpc: (n: string) => Promise<{ error: unknown }> }).rpc("reset_study_conversation");
+  const started = useRef(false);
+  // Every visit starts a fresh conversation; older chats are cleared.
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    void resetServer().then(() => {
+      if (prefill && enabled) void sendMessage({ text: prefill });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const newChat = async () => {
+    if (busy) stop();
+    await resetServer();
+    setMessages([]);
+    setFiles([]);
+    textarea.current?.focus();
+  };
   useEffect(() => {
     if (!busy && !preparing) textarea.current?.focus();
   }, [busy, preparing]);
@@ -140,6 +162,10 @@ function Chat({ initial, enabled, max }: { initial: UIMessage[]; enabled: boolea
       <div className="flex items-center gap-4">
         <Logo />
         <h1 className="text-2xl font-bold">{x.ai}</h1>
+        <Button type="button" variant="outline" size="sm" className="ms-auto" onClick={newChat} disabled={preparing}>
+          <MessageSquarePlus className="size-4" />
+          محادثة جديدة
+        </Button>
       </div>
       <p role="note" className="text-sm text-muted-foreground">
         {x.notice}

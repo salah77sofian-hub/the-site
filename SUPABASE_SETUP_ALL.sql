@@ -950,3 +950,12 @@ create policy avatars_update on storage.objects for update to authenticated
   using (bucket_id = 'avatars' and name like auth.uid()::text || '/%');
 create policy avatars_delete on storage.objects for delete to authenticated
   using (bucket_id = 'avatars' and name like auth.uid()::text || '/%');
+
+-- 0009 reset assistant conversation
+create or replace function public.reset_study_conversation()
+returns void language sql security definer set search_path = public as $$
+  update public.study_conversations set messages = '[]'::jsonb, updated_at = now()
+  where user_id = auth.uid() and public.is_approved(auth.uid());
+$$;
+revoke all on function public.reset_study_conversation() from public, anon;
+grant execute on function public.reset_study_conversation() to authenticated;

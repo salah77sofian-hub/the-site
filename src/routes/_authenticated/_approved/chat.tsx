@@ -32,6 +32,12 @@ export const Route = createFileRoute("/_authenticated/_approved/chat")({
   component: Chat,
 });
 
+function linkify(text: string) {
+  return text.split(/(https?:\/\/[^\s]+)/g).map((p, i) =>
+    /^https?:\/\//.test(p) ? <a key={i} href={p} className="text-primary underline" dir="ltr">{p.replace(/^https?:\/\//, "").slice(0, 48)}</a> : <span key={i}>{p}</span>,
+  );
+}
+
 function dayLabel(d: Date) {
   const today = new Date();
   const diff = Math.round((new Date(today.toDateString()).getTime() - new Date(d.toDateString()).getTime()) / 86400000);
@@ -187,7 +193,7 @@ function Room({ room, userId, isAdmin, name, title, desc, accent, Icon }: { room
                     <span className="text-muted-foreground" dir="ltr">{hhmm(m.created_at)}</span>
                   </div>
                   {m.reply_to && <p className="mt-1 truncate rounded border-s-2 border-primary/60 bg-background/40 px-2 py-1 text-xs text-muted-foreground">{quoted ? `${quoted.author_name}: ${quoted.body}` : "رسالة محذوفة"}</p>}
-                  <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6">{m.body}</p>
+                  <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6">{linkify(m.body)}</p>
                   <div className="mt-1 flex flex-wrap items-center gap-1">
                     {grouped.map((g) => (
                       <button key={g.e} type="button" onClick={() => react(m.id, g.e)} className={`rounded-full border px-2 py-0.5 text-xs ${g.mine ? "border-primary bg-primary/20" : "bg-background/50"}`}>{g.e} {g.n}</button>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Download, Eye, FileText, Image as ImageIcon, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,10 +40,10 @@ export function FileButtons({ path, name, type }: { path: string; name: string; 
 const kb = (n: number) => (n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB");
 
 export function FileRow({
-  title, description, path, name, type, size, badge, onDelete,
+  title, description, path, name, type, size, badge, onDelete, viewId,
 }: {
   title: string; description?: string | null; path: string; name: string; type: string; size: number;
-  badge?: string; onDelete?: () => void;
+  badge?: string; onDelete?: () => void; viewId?: string;
 }) {
   const Icon = type === "application/pdf" ? FileText : ImageIcon;
   return (
@@ -50,7 +51,7 @@ export function FileRow({
       <div className="flex min-w-0 items-center gap-3">
         <Icon className="size-6 shrink-0 text-primary" aria-hidden />
         <div className="min-w-0">
-          <p className="truncate font-medium">{title}</p>
+          {viewId ? <Link to="/library" search={{ f: viewId }} className="block truncate font-medium text-primary hover:underline">{title}</Link> : <p className="truncate font-medium">{title}</p>}
           <p className="text-xs text-muted-foreground">
             {type === "application/pdf" ? "PDF" : "صورة"} · {kb(size)}
             {badge ? ` · ${badge}` : ""}
