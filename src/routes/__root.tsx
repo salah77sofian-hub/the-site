@@ -16,6 +16,7 @@ import { I18nProvider, useI18n } from "@/lib/i18n";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { ApkPrompt } from "@/components/pwa/ApkPrompt";
 import { applyTheme, getStoredTheme } from "@/lib/themes";
 
 function NotFoundInner() {
@@ -140,6 +141,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
+        <ApkPrompt />
         <Outlet />
         <Toaster position="top-center" />
       </I18nProvider>
