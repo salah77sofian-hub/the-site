@@ -959,3 +959,5 @@ returns void language sql security definer set search_path = public as $$
 $$;
 revoke all on function public.reset_study_conversation() from public, anon;
 grant execute on function public.reset_study_conversation() to authenticated;
+
+-- 0010 exam mode (see Supabase migration exam_mode): exam_goals, review_cards, quiz_results with own-row RLS.
