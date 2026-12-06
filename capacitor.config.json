@@ -5,7 +5,12 @@
   "server": {
     "url": "https://1s5-hub.vercel.app",
     "cleartext": false,
-    "allowNavigation": ["1s5-hub.vercel.app", "*.supabase.co"]
+    "allowNavigation": [
+      "1s5-hub.vercel.app"
+    ]
   },
-  "android": { "allowMixedContent": false }
+  "android": {
+    "allowMixedContent": false,
+    "appendUserAgent": "1S5HubApp"
+  }
 }
