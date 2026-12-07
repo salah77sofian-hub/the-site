@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { BulkUpload } from "./BulkUpload";
 import { CATEGORIES, ACCEPT, okFile, safeName, type SubjectFile } from "@/lib/subject-ui";
 import { FileRow } from "@/components/study/FileRow";
 
@@ -112,6 +113,7 @@ export function ContentManager({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-8">
+      <BulkUpload userId={userId} subjects={subjects.data ?? []} />
       <form onSubmit={submit} className="max-w-xl space-y-3 rounded-xl border p-5">
         <h2 className="flex items-center gap-2 text-xl font-semibold"><Upload className="size-5" />نشر محتوى جديد</h2>
         <Label htmlFor="cm-subject">المادة</Label>
