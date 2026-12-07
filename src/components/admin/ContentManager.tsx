@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BulkUpload } from "./BulkUpload";
+import { ImportFromLink } from "./ImportFromLink";
 import { LinksManager, EventsManager } from "./LinksEventsManager";
 import { CATEGORIES, ACCEPT, okFile, safeName, type SubjectFile } from "@/lib/subject-ui";
 import { FileRow } from "@/components/study/FileRow";
@@ -114,6 +115,7 @@ export function ContentManager({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-8">
+      <ImportFromLink subjects={subjects.data ?? []} />
       <BulkUpload userId={userId} subjects={subjects.data ?? []} />
       <EventsManager subjects={subjects.data ?? []} />
       <LinksManager subjects={subjects.data ?? []} />
