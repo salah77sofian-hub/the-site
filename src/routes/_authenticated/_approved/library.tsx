@@ -146,7 +146,7 @@ function SubjectPage({ code }: { code: string }) {
   const fileList = (cat: string) => byCat(cat).filter((f) => match(f.title + " " + (f.description ?? "")));
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 max-w-full space-y-6">
       <Link to="/library" search={{}} className="inline-flex items-center gap-1 text-sm text-primary"><ChevronLeft className="size-4 rtl:-scale-x-100" />المواد</Link>
       <header className={`relative overflow-hidden rounded-2xl border p-5 ${st.tone}`}>
         <div className="flex items-center gap-4">
@@ -175,7 +175,7 @@ function SubjectPage({ code }: { code: string }) {
         ))}
       </div>
 
-      <div role="tabpanel" className="space-y-5">
+      <div role="tabpanel" className="min-w-0 space-y-5">
         {cur.key === "lesson" && (
           <>
             {(notes.data ?? []).filter((n) => match(n.title_ar + " " + n.unit_ar)).map((n) => (
@@ -193,7 +193,7 @@ function SubjectPage({ code }: { code: string }) {
           </>
         )}
         {(cur.key === "t1" || cur.key === "t2" || cur.key === "t3") && (
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <FileGroup title="الفروض" files={fileList(cur.cats[0])} />
             <FileGroup title="الاختبارات" files={fileList(cur.cats[1])} />
           </div>
@@ -225,7 +225,7 @@ function SubjectPage({ code }: { code: string }) {
 function FileGroup({ title, files, hideEmpty }: { title: string; files: SubjectFile[]; hideEmpty?: boolean }) {
   if (!files.length && hideEmpty) return null;
   return (
-    <section className="space-y-2">
+    <section className="min-w-0 space-y-2">
       <h3 className="flex items-center justify-between font-bold">{title}<span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">{files.length}</span></h3>
       {files.length === 0 ? <p className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">لم يُضف شيء هنا بعد.</p> : (
         <ul className="space-y-2">

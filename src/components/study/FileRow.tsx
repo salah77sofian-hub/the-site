@@ -48,11 +48,11 @@ export function FileRow({
   const Icon = pdf ? FileText : ImageIcon;
   const isNew = createdAt ? Date.now() - new Date(createdAt).getTime() < 7 * 86400000 : false;
   return (
-    <li className="group relative flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-xl border bg-card p-3 transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg">
-      <div className="flex min-w-0 items-center gap-3">
+    <li className="group relative flex min-w-0 max-w-full flex-wrap items-center justify-between gap-3 overflow-hidden rounded-xl border bg-card p-3 transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg">
+      <div className="flex min-w-0 max-w-full flex-1 items-center gap-3">
         <span className={`grid size-12 shrink-0 place-items-center rounded-xl ${pdf ? "bg-red-500/15 text-red-400" : "bg-sky-500/15 text-sky-400"}`}><Icon className="size-6" aria-hidden /></span>
         <div className="min-w-0">
-          {viewId ? <Link to="/library" search={{ f: viewId }} className="block truncate font-semibold hover:text-primary">{title}</Link> : <p className="truncate font-semibold">{title}</p>}
+          {viewId ? <Link to="/library" search={{ f: viewId }} className="line-clamp-2 break-words font-semibold hover:text-primary">{title}</Link> : <p className="line-clamp-2 break-words font-semibold">{title}</p>}
           <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             <span className="rounded bg-muted px-1.5 py-0.5">{pdf ? "PDF" : "صورة"}</span>
             <span>{kb(size)}</span>
