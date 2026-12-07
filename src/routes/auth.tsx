@@ -1,6 +1,6 @@
 import { APP_MODE } from "@/lib/app-mode";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PublicLayout, AuthCard } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,9 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [err, setErr] = useState<string>();
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => { if (data.session) void navigate({ to: APP_MODE === "admin" ? "/admin" : "/home", replace: true }); });
+  }, [navigate]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

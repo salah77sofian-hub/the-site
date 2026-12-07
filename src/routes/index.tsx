@@ -1,5 +1,7 @@
 import { APP_MODE } from "@/lib/app-mode";
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { ShieldCheck, Languages, BookCheck } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { useI18n } from "@/lib/i18n";
@@ -24,6 +26,11 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const { t } = useI18n();
+  const navigate = useNavigate();
+  // Signed-in visitors (including the Android app) go straight to their home.
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => { if (data.session) void navigate({ to: "/home", replace: true }); });
+  }, [navigate]);
   const features = [
     { icon: ShieldCheck, title: t("landing.f1.title"), body: t("landing.f1.body") },
     { icon: Languages, title: t("landing.f2.title"), body: t("landing.f2.body") },
