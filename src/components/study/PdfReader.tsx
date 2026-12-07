@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Maximize2, Minimize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { signedUrl } from "@/components/study/FileRow";
+import { signedUrl } from "@/lib/signed-url";
 
 const VER = "3.11.174";
 const BASE = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${VER}`;
@@ -23,7 +23,7 @@ function loadPdfJs(): Promise<any> {
 const MAX_PAGES = 80;
 
 /** Reads a PDF from private storage and draws its pages in the page, without downloading it. */
-export function PdfReader({ path }: { path: string }) {
+export function PdfReader({ path, bucket = "subject-files", tall = false }: { path: string; bucket?: string; tall?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [progress, setProgress] = useState("");
@@ -34,7 +34,7 @@ export function PdfReader({ path }: { path: string }) {
     const el = host.current;
     (async () => {
       try {
-        const [lib, url] = await Promise.all([loadPdfJs(), signedUrl(path)]);
+        const [lib, url] = await Promise.all([loadPdfJs(), signedUrl(path, undefined, bucket)]);
         const buf = await (await fetch(url)).arrayBuffer();
         const doc = await lib.getDocument({ data: buf }).promise;
         const total = Math.min(doc.numPages, MAX_PAGES);
@@ -60,7 +60,7 @@ export function PdfReader({ path }: { path: string }) {
       }
     })();
     return () => { dead = true; el?.replaceChildren(); };
-  }, [path]);
+  }, [path, bucket]);
 
   return (
     <div className={full ? "fixed inset-0 z-50 flex flex-col bg-background" : "relative rounded-xl border bg-muted/30"}>
@@ -70,7 +70,7 @@ export function PdfReader({ path }: { path: string }) {
           {full ? <><Minimize2 className="size-4" />إغلاق</> : <><Maximize2 className="size-4" />ملء الشاشة</>}
         </Button>
       </div>
-      <div className={full ? "flex-1 overflow-auto p-3" : "max-h-[75vh] overflow-auto p-3"}>
+      <div className={full ? "flex-1 overflow-auto p-3" : tall ? "h-full overflow-auto p-3" : "max-h-[75vh] overflow-auto p-3"}>
         {state === "error" && <p role="alert" className="py-10 text-center text-destructive">تعذر عرض الملف هنا. استعمل زر التحميل.</p>}
         <div ref={host} />
       </div>

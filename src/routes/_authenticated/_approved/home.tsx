@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink, Library, Target, Sparkles, MessagesSquare, Users, FileText, ArrowLeft, Flame } from "lucide-react";
+import { EventsStrip } from "@/components/study/SubjectExtras";
+import { ExternalLink, Library, Target, Sparkles, MessagesSquare, Users, FileText, ArrowLeft, Flame, UserPlus } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/page-head";
@@ -55,6 +56,7 @@ function HomePage() {
     { to: "/assistant" as const, icon: Sparkles, label: "اسأل المساعد", tone: "from-violet-500/30 to-violet-500/5 text-violet-300" },
     { to: "/chat" as const, icon: MessagesSquare, label: "الدردشة", tone: "from-emerald-500/30 to-emerald-500/5 text-emerald-300" },
     { to: "/groups" as const, icon: Users, label: "مجموعات الدراسة", tone: "from-sky-500/30 to-sky-500/5 text-sky-300" },
+    { to: "/people" as const, icon: UserPlus, label: "الأصدقاء", tone: "from-pink-500/30 to-pink-500/5 text-pink-300" },
   ];
 
   return (
@@ -85,6 +87,8 @@ function HomePage() {
           </Link>
         ))}
       </section>
+
+      <EventsStrip nameOf={subjName} />
 
       {error && <p className="text-destructive">{t("common.error")}</p>}
       {isLoading && <p className="text-muted-foreground">{t("common.loading")}</p>}

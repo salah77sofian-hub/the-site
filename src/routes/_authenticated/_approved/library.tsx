@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { BookOpen, ExternalLink, ChevronLeft, Upload } from "lucide-react";
+import { BookOpen, ExternalLink, ChevronLeft, Upload, Search } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,7 @@ import { Md } from "@/components/study/Md";
 import { NoteMap } from "@/components/study/NoteMap";
 import { FileRow, FileButtons } from "@/components/study/FileRow";
 import { FileViewer } from "@/components/study/FileViewer";
+import { TeacherLinks, EventsStrip } from "@/components/study/SubjectExtras";
 
 const options = queryOptions({ queryKey: ["study-data"], queryFn: () => getStudyData() });
 
@@ -125,66 +126,116 @@ function SubjectPage({ code }: { code: string }) {
   });
 
   const homework = data.homework.filter((h) => subject && h.subject_id === subject.id);
+  const published = (files.data ?? []).filter((f) => f.status === "published");
   const byCat = (k: string) => (files.data ?? []).filter((f) => f.category === k && (k === "student" ? true : f.status === "published"));
+  const [tab, setTab] = useState<string>("lesson");
+  const [q, setQ] = useState("");
+  const match = (s: string) => !q.trim() || s.toLowerCase().includes(q.trim().toLowerCase());
+  const links = useQuery({ queryKey: ["links", code], queryFn: async () => ((await db.from("subject_links").select("id").eq("subject_code", code)).data ?? []) as unknown[] });
+
+  const TABS: { key: string; label: string; count: number; cats: string[] }[] = [
+    { key: "lesson", label: "دروس وملخصات", count: (notes.data?.length ?? 0) + byCat("lesson").length, cats: ["lesson"] },
+    { key: "t1", label: "الفصل الأول", count: byCat("fr1").length + byCat("ex1").length, cats: ["fr1", "ex1"] },
+    { key: "t2", label: "الفصل الثاني", count: byCat("fr2").length + byCat("ex2").length, cats: ["fr2", "ex2"] },
+    { key: "t3", label: "الفصل الثالث", count: byCat("fr3").length + byCat("ex3").length, cats: ["fr3", "ex3"] },
+    { key: "homework", label: "واجبات", count: byCat("homework").length + homework.length, cats: ["homework"] },
+    { key: "teachers", label: "أفضل الأساتذة", count: links.data?.length ?? 0, cats: [] },
+    { key: "student", label: "من التلاميذ", count: byCat("student").length, cats: ["student"] },
+  ];
+  const cur = TABS.find((x) => x.key === tab) ?? TABS[0];
+  const fileList = (cat: string) => byCat(cat).filter((f) => match(f.title + " " + (f.description ?? "")));
 
   return (
     <div className="space-y-6">
       <Link to="/library" search={{}} className="inline-flex items-center gap-1 text-sm text-primary"><ChevronLeft className="size-4 rtl:-scale-x-100" />المواد</Link>
-      <header className={`flex items-center gap-4 rounded-2xl border p-5 ${st.tone}`}>
-        <span className="grid size-14 place-items-center rounded-xl bg-background/60"><Icon className="size-8" aria-hidden /></span>
-        <h1 className="text-3xl font-bold text-foreground">{subject ? name(subject) : code}</h1>
+      <header className={`relative overflow-hidden rounded-2xl border p-5 ${st.tone}`}>
+        <div className="flex items-center gap-4">
+          <span className="grid size-16 place-items-center rounded-2xl bg-background/60 shadow-inner"><Icon className="size-9" aria-hidden /></span>
+          <div>
+            <h1 className="text-3xl font-bold text-foreground">{subject ? name(subject) : code}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">{published.length} ملف · {notes.data?.length ?? 0} ملخص ودرس</p>
+          </div>
+        </div>
       </header>
+
+      <EventsStrip code={code} />
       {(files.isError || notes.isError) && <p role="alert" className="text-destructive">تعذر تحميل المحتوى. حدّث الصفحة.</p>}
 
-      <ol className="space-y-3">
-        {CATEGORIES.map((c, i) => {
-          const list = byCat(c.key);
-          const count = c.key === "lesson" ? list.length + (notes.data?.length ?? 0) : c.key === "homework" ? list.length + homework.length : list.length;
-          return (
-            <li key={c.key}>
-              <details className="rounded-xl border bg-card" open={c.key === "lesson"}>
-                <summary className="flex cursor-pointer items-center justify-between gap-3 p-4 font-semibold">
-                  <span><span className="me-2 text-muted-foreground">{i + 1}.</span>{c.label}</span>
-                  <span className="rounded-full bg-muted px-3 py-0.5 text-xs">{count}</span>
-                </summary>
-                <div className="space-y-3 border-t p-4">
-                  {c.key === "lesson" && (notes.data ?? []).map((n) => (
-                    <details key={n.id} className="rounded-lg border bg-background/40 p-4">
-                      <summary className="cursor-pointer font-semibold">{n.title_ar}</summary>
-                      <p className="mt-1 text-xs text-muted-foreground">{n.unit_ar} · {n.origin === "ai_draft" ? "مسودة ذكاء اصطناعي" : "من الأستاذ"}{n.reviewed ? " · روجع" : " · لم تتم مراجعته"}</p>
-                      <div className="mt-3"><Md text={n.body_md} /></div>
-                      {n.attachment_path && n.attachment_name && n.attachment_type && (
-                        <div className="mt-3"><FileButtons path={n.attachment_path} name={n.attachment_name} type={n.attachment_type} /></div>
-                      )}
-                      <NoteMap title={n.title_ar} body={n.body_md} />
-                    </details>
-                  ))}
-                  {c.key === "homework" && homework.map((h) => (
-                    <article key={h.id} className="rounded-lg border bg-background/40 p-4">
-                      <h3 className="font-semibold">{h.title}</h3>
-                      <p className="mt-1 text-xs text-muted-foreground">{formatDate(h.due_at)}</p>
-                      <p className="mt-2 whitespace-pre-wrap text-sm">{h.instructions}</p>
-                    </article>
-                  ))}
-                  {list.length > 0 && (
-                    <ul className="space-y-2">
-                      {list.map((f) => (
-                        <FileRow key={f.id} viewId={f.status === "published" ? f.id : undefined} title={f.title} description={f.description} path={f.file_path} name={f.file_name} type={f.file_type} size={f.file_size}
-                          badge={f.status === "pending" ? "بانتظار موافقة الأدمين" : f.status === "rejected" ? "مرفوض" : undefined} />
-                      ))}
-                    </ul>
-                  )}
-                  {count === 0 && c.key !== "student" && <p className="text-sm text-muted-foreground">لم يُضف شيء هنا بعد.</p>}
-                  {c.key === "student" && (
-                    <StudentUpload code={code} userId={session.userId} onDone={() => qc.invalidateQueries({ queryKey: ["files", code] })} empty={count === 0} />
-                  )}
-                </div>
+      <div className="relative">
+        <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث في هذه المادة..." aria-label="بحث في المادة" className="ps-9" maxLength={80} />
+      </div>
+
+      <div role="tablist" aria-label="أقسام المادة" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        {TABS.map((t) => (
+          <button key={t.key} role="tab" type="button" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
+            className={`flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition ${tab === t.key ? "border-primary bg-primary text-primary-foreground shadow-lg" : "bg-card hover:bg-muted"}`}>
+            {t.label}<span className={`rounded-full px-2 text-xs ${tab === t.key ? "bg-black/20" : "bg-muted"}`}>{t.count}</span>
+          </button>
+        ))}
+      </div>
+
+      <div role="tabpanel" className="space-y-5">
+        {cur.key === "lesson" && (
+          <>
+            {(notes.data ?? []).filter((n) => match(n.title_ar + " " + n.unit_ar)).map((n) => (
+              <details key={n.id} className="rounded-xl border bg-card p-4">
+                <summary className="cursor-pointer font-semibold">{n.title_ar}</summary>
+                <p className="mt-1 text-xs text-muted-foreground">{n.unit_ar} · {n.origin === "ai_draft" ? "مسودة ذكاء اصطناعي" : "من الأستاذ"}{n.reviewed ? " · روجع" : " · لم تتم مراجعته"}</p>
+                <div className="mt-3"><Md text={n.body_md} /></div>
+                {n.attachment_path && n.attachment_name && n.attachment_type && (
+                  <div className="mt-3"><FileButtons path={n.attachment_path} name={n.attachment_name} type={n.attachment_type} /></div>
+                )}
+                <NoteMap title={n.title_ar} body={n.body_md} />
               </details>
-            </li>
-          );
-        })}
-      </ol>
+            ))}
+            <FileGroup title="ملفات الدروس" files={fileList("lesson")} />
+          </>
+        )}
+        {(cur.key === "t1" || cur.key === "t2" || cur.key === "t3") && (
+          <div className="grid gap-5 lg:grid-cols-2">
+            <FileGroup title="الفروض" files={fileList(cur.cats[0])} />
+            <FileGroup title="الاختبارات" files={fileList(cur.cats[1])} />
+          </div>
+        )}
+        {cur.key === "homework" && (
+          <>
+            {homework.filter((h) => match(h.title)).map((h) => (
+              <article key={h.id} className="rounded-xl border bg-card p-4">
+                <h3 className="font-semibold">{h.title}</h3>
+                <p className="mt-1 text-xs text-muted-foreground">{formatDate(h.due_at)}</p>
+                <p className="mt-2 whitespace-pre-wrap text-sm">{h.instructions}</p>
+              </article>
+            ))}
+            <FileGroup title="ملفات الواجبات" files={fileList("homework")} />
+          </>
+        )}
+        {cur.key === "teachers" && <TeacherLinks code={code} />}
+        {cur.key === "student" && (
+          <>
+            <FileGroup title="مساهمات التلاميذ" files={fileList("student")} hideEmpty />
+            <StudentUpload code={code} userId={session.userId} onDone={() => qc.invalidateQueries({ queryKey: ["files", code] })} empty={byCat("student").length === 0} />
+          </>
+        )}
+      </div>
     </div>
+  );
+}
+
+function FileGroup({ title, files, hideEmpty }: { title: string; files: SubjectFile[]; hideEmpty?: boolean }) {
+  if (!files.length && hideEmpty) return null;
+  return (
+    <section className="space-y-2">
+      <h3 className="flex items-center justify-between font-bold">{title}<span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">{files.length}</span></h3>
+      {files.length === 0 ? <p className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">لم يُضف شيء هنا بعد.</p> : (
+        <ul className="space-y-2">
+          {files.map((f) => (
+            <FileRow key={f.id} viewId={f.status === "published" ? f.id : undefined} title={f.title} description={f.description} path={f.file_path} name={f.file_name} type={f.file_type} size={f.file_size} createdAt={f.created_at}
+              badge={f.status === "pending" ? "بانتظار موافقة الأدمين" : f.status === "rejected" ? "مرفوض" : undefined} />
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

@@ -2,7 +2,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { GraduationCap, School, Users, Send, Reply, Trash2, SmilePlus, X, MessagesSquare, Paperclip, Palette, FileText, ArrowRight, UserPlus } from "lucide-react";
+import { GraduationCap, School, Users, Send, Reply, Trash2, SmilePlus, X, MessagesSquare, Paperclip, Palette, FileText, FileArchive, ArrowRight, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { UserAvatar } from "@/components/study/UserAvatar";
 import { pageHead } from "@/lib/page-head";
 import { useOnline } from "@/lib/presence";
+import { ViewerModal } from "@/components/study/ViewerModal";
 import { CHAT_THEMES, chatBackground, getChatTheme, setChatTheme } from "@/lib/chat-themes";
 
 type RoomKey = "students" | "teachers" | "mixed";
@@ -128,13 +129,17 @@ function Chat() {
   );
 }
 
-const MAX_ATT = 5 * 1024 * 1024;
+const MAX_ATT = 10 * 1024 * 1024;
+const ZIPS = ["application/zip", "application/x-zip-compressed"];
 function Attachment({ path, name, type }: { path: string; name: string; type: string }) {
-  const q = useQuery({ queryKey: ["att", path], staleTime: 50 * 60 * 1000, queryFn: async () => { const r = await supabase.storage.from("chat-files").createSignedUrl(path, 3600); if (r.error) throw r.error; return r.data.signedUrl; } });
+  const [view, setView] = useState(false);
+  const isZip = ZIPS.includes(type);
+  const q = useQuery({ queryKey: ["att", path, isZip], staleTime: 50 * 60 * 1000, queryFn: async () => { const r = await supabase.storage.from("chat-files").createSignedUrl(path, 3600, isZip ? { download: name } : undefined); if (r.error) throw r.error; return r.data.signedUrl; } });
   if (q.isLoading) return <p className="mt-1 text-xs text-muted-foreground">جار تحميل المرفق...</p>;
   if (!q.data) return <p className="mt-1 text-xs text-muted-foreground">تعذر عرض المرفق.</p>;
-  if (type.startsWith("image/")) return <a href={q.data} target="_blank" rel="noreferrer" className="mt-1 block"><img src={q.data} alt={name} loading="lazy" className="max-h-64 max-w-full rounded-lg border object-contain" /></a>;
-  return <a href={q.data} target="_blank" rel="noreferrer" className="mt-1 flex items-center gap-2 rounded-lg border bg-background/60 px-3 py-2 text-sm hover:bg-muted"><FileText className="size-5 text-primary" /><span className="min-w-0 truncate" dir="ltr">{name}</span></a>;
+  if (type.startsWith("image/")) return <><button type="button" onClick={() => setView(true)} className="mt-1 block"><img src={q.data} alt={name} loading="lazy" className="max-h-64 max-w-full rounded-lg border object-contain" /></button>{view && <ViewerModal path={path} name={name} type={type} bucket="chat-files" onClose={() => setView(false)} />}</>;
+  if (type === "application/pdf") return <><button type="button" onClick={() => setView(true)} className="mt-1 flex w-full items-center gap-2 rounded-lg border bg-background/60 px-3 py-2 text-start text-sm hover:bg-muted"><FileText className="size-5 shrink-0 text-primary" /><span className="min-w-0 flex-1 truncate" dir="ltr">{name}</span><span className="shrink-0 text-xs text-primary">عرض</span></button>{view && <ViewerModal path={path} name={name} type={type} bucket="chat-files" onClose={() => setView(false)} />}</>;
+  return <a href={q.data} download={name} className="mt-1 flex items-center gap-2 rounded-lg border bg-background/60 px-3 py-2 text-sm hover:bg-muted"><FileArchive className="size-5 shrink-0 text-amber-400" /><span className="min-w-0 flex-1 truncate" dir="ltr">{name}</span><span className="shrink-0 text-xs text-primary">تحميل</span></a>;
 }
 
 function Thread({ room, peer, userId, isAdmin, name, title, desc, accent, Icon, showOnline }: { room: RoomKey; peer?: { id: string; name: string }; userId: string; isAdmin: boolean; name: string; title: string; desc: string; accent: string; Icon: typeof Users; showOnline: boolean }) {
@@ -235,8 +240,8 @@ function Thread({ room, peer, userId, isAdmin, name, title, desc, accent, Icon, 
   const pickFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]; e.target.value = "";
     if (!f) return;
-    if (!["image/png", "image/jpeg", "image/webp", "application/pdf"].includes(f.type)) return void toast.error("الأنواع المسموحة: صورة أو PDF");
-    if (f.size > MAX_ATT) return void toast.error("الحد الأقصى 5 ميغابايت");
+    if (!["image/png", "image/jpeg", "image/webp", "application/pdf", ...ZIPS].includes(f.type)) return void toast.error("الأنواع المسموحة: صورة أو PDF أو ZIP");
+    if (f.size > MAX_ATT) return void toast.error("الحد الأقصى 10 ميغابايت");
     setFile(f);
   };
   const react = async (id: string, emoji: string) => {
@@ -331,7 +336,7 @@ function Thread({ room, peer, userId, isAdmin, name, title, desc, accent, Icon, 
         )}
         {file && <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border bg-muted/50 px-3 py-1 text-xs"><span className="flex min-w-0 items-center gap-2"><Paperclip className="size-4 shrink-0" /><span className="truncate" dir="ltr">{file.name}</span></span><button type="button" aria-label="إزالة المرفق" onClick={() => setFile(null)}><X className="size-4" /></button></div>}
         <form onSubmit={send} className="flex gap-2">
-          <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,application/pdf" className="hidden" onChange={pickFile} />
+          <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,application/pdf,application/zip,.zip" className="hidden" onChange={pickFile} />
           <Button type="button" variant="outline" size="icon" aria-label="إرفاق ملف" disabled={busy} onClick={() => fileRef.current?.click()}><Paperclip className="size-4" /></Button>
           <Input value={text} onChange={(e) => onType(e.target.value)} maxLength={1000} placeholder="اكتب رسالتك..." aria-label="رسالة" autoComplete="off" />
           <Button type="submit" disabled={busy || (!text.trim() && !file)} aria-label="إرسال"><Send className="size-4 rtl:-scale-x-100" /></Button>
