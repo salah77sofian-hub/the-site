@@ -17,7 +17,7 @@ export function ImportFromLink({ subjects }: { subjects: { code: string; name_ar
   const [msg, setMsg] = useState("");
   const [found, setFound] = useState<string[]>([]);
   const [chosen, setChosen] = useState<Set<string>>(new Set());
-  const [ctx, setCtx] = useState<{ subject: string; category: string }>({ subject: "", category: "fr1" });
+  const [ctx, setCtx] = useState<{ subject: string; category: string; prefix: string }>({ subject: "", category: "fr1", prefix: "" });
   const [log, setLog] = useState<string[]>([]);
 
   const scan = async (e: FormEvent<HTMLFormElement>) => {
@@ -27,7 +27,7 @@ export function ImportFromLink({ subjects }: { subjects: { code: string; name_ar
     const pages = Math.min(10, Math.max(1, Number(f.get("pages") ?? 1)));
     const subject = String(f.get("subject") ?? ""); const category = String(f.get("category") ?? "fr1");
     if (!subject) return void toast.error("اختر المادة");
-    setCtx({ subject, category }); setPhase("scan"); setLog([]);
+    setCtx({ subject, category, prefix: String(f.get("prefix") ?? "").trim() }); setPhase("scan"); setLog([]);
     try {
       const all = new Set<string>(); const posts: string[] = [];
       const lists = [url, ...Array.from({ length: pages - 1 }, (_, i) => `${url.replace(/\/+$/, "")}/page/${i + 2}/`)];
@@ -58,7 +58,7 @@ export function ImportFromLink({ subjects }: { subjects: { code: string; name_ar
     for (const [i, u] of list.entries()) {
       setMsg(`استيراد ${i + 1} من ${list.length}`);
       try {
-        const r = await importFile({ data: { url: u, subject: ctx.subject, category: ctx.category as "fr1" } });
+        const r = await importFile({ data: { url: u, subject: ctx.subject, category: ctx.category as "fr1", prefix: ctx.prefix || undefined } });
         if (r.status === "ok") ok++;
         out.push(`${r.status === "ok" ? "OK" : "SKIP"} · ${nameOf(u)}`);
       } catch (err) { out.push(`FAILED · ${nameOf(u)} (${(err as Error).message})`); }
@@ -82,6 +82,7 @@ export function ImportFromLink({ subjects }: { subjects: { code: string; name_ar
         <select name="category" defaultValue="fr1" className="w-full rounded-md border bg-background p-2" aria-label="القسم">
           {CATEGORIES.filter((c) => c.key !== "student").map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
         </select>
+        <Input name="prefix" maxLength={80} placeholder="بادئة العنوان (اختياري)، مثل: اختبار الفصل الأول عربية" aria-label="بادئة العنوان" />
         <Label htmlFor="imp-pages">عدد صفحات القائمة</Label>
         <Input id="imp-pages" name="pages" type="number" min={1} max={10} defaultValue={2} />
         <Button disabled={phase === "scan" || phase === "import"}>{phase === "scan" ? "جار الفحص..." : "فحص الرابط"}</Button>
